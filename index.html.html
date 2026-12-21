@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RED//SHIELD — Security Console</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0b0d;
+      --panel: #141417;
+      --panel-2: #1b1b20;
+      --line: #333238;
+      --red: #d62828;
+      --red-bright: #ff4141;
+      --text: #f3f0f0;
+      --muted: #aaa4a8;
+      --green: #64d890;
+      --yellow: #f2c14e;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at top right, rgba(214,40,40,.13), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    .app { max-width: 1440px; margin: auto; padding: 24px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px; height: 44px; display: grid; place-items: center;
+      border: 1px solid var(--red); color: var(--red-bright);
+      font-weight: 900; font-size: 20px; transform: rotate(-3deg);
+      box-shadow: 0 0 20px #d628282b;
+    }
+    h1 { margin: 0; font-size: 20px; letter-spacing: .08em; }
+    .subtitle { color: var(--muted); font-size: 12px; letter-spacing: .12em; }
+    .demo-badge {
+      color: var(--yellow); border: 1px solid #806d33; border-radius: 99px;
+      padding: 6px 11px; font-size: 12px;
+    }
+    .topline { display:flex; align-items:center; gap:12px; }
+    .status-dot {
+      display:inline-block; width:8px; height:8px; border-radius:50%;
+      background:var(--green); margin-right:7px; box-shadow:0 0 10px var(--green);
+    }
+    .overview {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:22px 0;
+    }
+    .stat, .panel, .module {
+      background:linear-gradient(145deg, #17171b, #111114);
+      border:1px solid var(--line); border-radius:12px;
+    }
+    .stat { padding:17px 18px; }
+    .stat-label { color:var(--muted); font-size:12px; }
+    .stat-value { font-size:28px; font-weight:750; margin-top:5px; }
+    .stat-value.red { color:var(--red-bright); }
+    .layout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(300px,.8fr); gap:16px; }
+    .panel { padding:18px; margin-bottom:16px; }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:15px; }
+    h2 { margin:0; font-size:16px; }
+    .hint { color:var(--muted); font-size:12px; }
+    .modules { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .module { padding:14px; background:var(--panel); }
+    .module-top { display:flex; justify-content:space-between; gap:8px; }
+    .module h3 { margin:0; font-size:14px; }
+    .module p { color:var(--muted); margin:8px 0 12px; font-size:12px; min-height:36px; }
+    .pill { border-radius:99px; padding:3px 8px; font-size:11px; height:max-content; }
+    .on { color:var(--green); background:#173122; border:1px solid #285c3e; }
+    .off { color:var(--muted); background:#29282c; border:1px solid #454249; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+    label { display:block; color:var(--muted); font-size:12px; margin-bottom:5px; }
+    input, select {
+      width:100%; background:#0d0d10; color:var(--text);
+      border:1px solid #444149; border-radius:8px; padding:10px 11px;
+      outline:none;
+    }
+    input:focus, select:focus { border-color:var(--red); }
+    .actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:13px; }
+    button {
+      border:1px solid #5a2529; color:white; background:#261115;
+      border-radius:8px; padding:9px 13px; cursor:pointer;
+    }
+    button:hover { background:#46161d; border-color:var(--red); }
+    button.primary { background:var(--red); border-color:var(--red); font-weight:700; }
+    button.primary:hover { background:#ef3838; }
+    button.subtle { background:#202025; border-color:#444149; }
+    .table-wrap { overflow:auto; }
+    table { width:100%; border-collapse:collapse; min-width:560px; }
+    th, td { padding:10px 9px; border-bottom:1px solid #2c2b30; text-align:left; }
+    th { color:var(--muted); font-size:11px; font-weight:600; text-transform:uppercase; }
+    td { font-size:12px; }
+    .severity { color:var(--red-bright); font-weight:700; }
+    .blocked { color:var(--red-bright); }
+    .allowed { color:var(--green); }
+    .empty { text-align:center; color:var(--muted); padding:25px; }
+    .footer-note { color:var(--muted); font-size:11px; margin-top:10px; }
+    .toast {
+      position:fixed; bottom:20px; right:20px; max-width:340px;
+      background:#211316; border:1px solid var(--red); border-radius:9px;
+      padding:12px 16px; display:none; box-shadow:0 8px 28px #0009;
+    }
+    @media (max-width:850px) {
+      .layout { grid-template-columns:1fr; }
+      .overview { grid-template-columns:repeat(2,1fr); }
+    }
+    @media (max-width:520px) {
+      .app { padding:15px; }
+      header { align-items:flex-start; flex-direction:column; }
+      .modules { grid-template-columns:1fr; }
+      .form-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">R</div>
+        <div>
+          <h1>RED//SHIELD</h1>
+          <div class="subtitle">WEB APPLICATION SECURITY CONSOLE</div>
+        </div>
+      </div>
+      <div class="topline">
+        <span class="demo-badge">SIMULATION MODE</span>
+        <span><i class="status-dot"></i>ระบบพร้อม</span>
+      </div>
+    </header>
+
+    <section class="overview" aria-label="สรุปสถานะ">
+      <div class="stat"><div class="stat-label">เหตุการณ์ทั้งหมด</div><div class="stat-value" id="totalCount">0</div></div>
+      <div class="stat"><div class="stat-label">เหตุการณ์ที่บล็อก</div><div class="stat-value red" id="blockedCount">0</div></div>
+      <div class="stat"><div class="stat-label">IP ที่ถูกแบน</div><div class="stat-value red" id="bannedCount">0</div></div>
+      <div class="stat"><div class="stat-label">โมดูลที่เปิดใช้งาน</div><div class="stat-value" id="moduleCount">8/8</div></div>
+    </section>
+
+    <div class="layout">
+      <section>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>โมดูลป้องกัน</h2>
+            <span class="hint">สถานะจำลองสำหรับแดชบอร์ด</span>
+          </div>
+          <div class="modules" id="modules"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Security Logger</h2>
+            <span class="hint" id="logCount">0 รายการ</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>เวลา</th><th>IP ต้นทาง</th><th>เหตุการณ์</th><th>ผลลัพธ์</th></tr>
+              </thead>
+              <tbody id="logBody">
+                <tr><td colspan="4" class="empty">ยังไม่มีเหตุการณ์ กดจำลองเหตุการณ์เพื่อเริ่มทดสอบ</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="footer-note">บันทึกนี้อยู่ในหน่วยความจำของหน้าเว็บ และจะหายเมื่อรีเฟรช</div>
+        </div>
+      </section>
+
+      <aside>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>จำลองเหตุการณ์</h2>
+            <span class="hint">ไม่ส่งคำขอออกเครือข่าย</span>
+          </div>
+          <div class="form-grid">
+            <div>
+              <label for="sourceIp">IP ต้นทาง (ช่วง IP สำหรับเอกสาร)</label>
+              <input id="sourceIp" value="198.51.100.23" inputmode="numeric">
+            </div>
+            <div>
+              <label for="eventType">ประเภทเหตุการณ์</label>
+              <select id="eventType">
+                <option>XSS</option>
+                <option>Clickjacking</option>
+                <option>MIME sniffing</option>
+                <option>CORS request</option>
+                <option>Rate limit / Brute force</option>
+                <option>Spam / Application DDoS</option>
+                <option>SQL Injection</option>
+                <option>Path Traversal</option>
+                <option>Command Injection</option>
+                <option>HMAC / Replay attack</option>
+                <option>JWT unauthorized access</option>
+                <option>Zod validation failure</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" id="simulateBtn">จำลองเหตุการณ์</button>
+            <button class="subtle" id="repeatBtn">จำลอง IP เดิม 3 ครั้ง</button>
+            <button class="subtle" id="clearBtn">ล้างบันทึก</button>
+          </div>
+          <p class="footer-note">ระบบเดโมจะแบน IP เมื่อเกิดเหตุการณ์จาก IP เดิมครบ 3 ครั้ง</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>IP Guard</h2><span class="hint">รายการที่ถูกแบน</span></div>
+          <div id="banList" class="hint">ยังไม่มี IP ที่ถูกแบน</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const moduleData = [
+      ["Security Headers (Helmet)", "ช่วยตั้งค่า HTTP headers เพื่อลด XSS, Clickjacking และ MIME sniffing"],
+      ["CORS Policy", "จำกัด origin ที่ได้รับอนุญาตให้เรียก API"],
+      ["Rate Limit", "จำกัดคำขอ ลด Brute force, Spam และ DDoS ระดับแอป"],
+      ["Mini-WAF", "ตรวจจับรูปแบบคำขอเสี่ยง เช่น SQLi, XSS และ Path Traversal"],
+      ["IP Guard", "แบน IP อัตโนมัติเมื่อเกิดเหตุการณ์ซ้ำ"],
+      ["HMAC Signature", "ตรวจลายเซ็นคำขอและป้องกัน Replay attack"],
+      ["JWT Auth + Zod", "ตรวจสิทธิ์ผู้ใช้และตรวจรูปแบบข้อมูลขาเข้า"],
+      ["Security Logger", "บันทึกเหตุการณ์เพื่อการตรวจสอบย้อนหลัง"]
+    ];
+
+    const moduleRoot = document.getElementById("modules");
+    moduleData.forEach(([name, description]) => {
+      const card = document.createElement("article");
+      card.className = "module";
+      const top = document.createElement("div");
+      top.className = "module-top";
+      const title = document.createElement("h3");
+      title.textContent = name;
+      const state = document.createElement("span");
+      state.className = "pill on";
+      state.textContent = "เปิด";
+      top.append(title, state);
+      const desc = document.createElement("p");
+      desc.textContent = description;
+      card.append(top, desc);
+      moduleRoot.append(card);
+    });
+
+    const events = [];
+    const ipHits = new Map();
+    const bannedIps = new Set();
+    let blocked = 0;
+
+    const $ = (id) => document.getElementById(id);
+
+    function toast(message) {
+      const el = $("toast");
+      el.textContent = message;
+      el.style.display = "block";
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => { el.style.display = "none"; }, 2800);
+    }
+
+    function validDemoIp(value) {
+      // อนุญาตเฉพาะช่วง IP สำหรับเอกสาร ไม่รับ IP จริง
+      return /^(192\.0\.2|198\.51\.100|203\.0\.113)\.(?:[1-9]\d?|1\d\d|2[0-4]\d|25[0-4])$/.test(value);
+    }
+
+    function addEvent(ip, type) {
+      const hits = (ipHits.get(ip) || 0) + 1;
+      ipHits.set(ip, hits);
+
+      let result = "บล็อกโดยระบบจำลอง";
+      if (hits >= 3) bannedIps.add(ip);
+      if (bannedIps.has(ip)) result = "บล็อก + แบน IP";
+
+      events.unshift({
+        time: new Date().toLocaleTimeString("th-TH", { hour12: false }),
+        ip, type, result
+      });
+      blocked++;
+      render();
+    }
+
+    function render() {
+      $("totalCount").textContent = events.length;
+      $("blockedCount").textContent = blocked;
+      $("bannedCount").textContent = bannedIps.size;
+      $("logCount").textContent = `${events.length} รายการ`;
+
+      const body = $("logBody");
+      body.replaceChildren();
+
+      if (!events.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 4;
+        cell.className = "empty";
+        cell.textContent = "ยังไม่มีเหตุการณ์ กดจำลองเหตุการณ์เพื่อเริ่มทดสอบ";
+        row.append(cell);
+        body.append(row);
+      } else {
+        events.slice(0, 40).forEach((event) => {
+          const row = document.createElement("tr");
+          [event.time, event.ip, event.type, event.result].forEach((value, index) => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            if (index === 3) cell.className = "blocked";
+            row.append(cell);
+          });
+          body.append(row);
+        });
+      }
+
+      const banList = $("banList");
+      banList.replaceChildren();
+      if (!bannedIps.size) {
+        banList.textContent = "ยังไม่มี IP ที่ถูกแบน";
+      } else {
+        [...bannedIps].forEach((ip) => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #302d32";
+          const address = document.createElement("span");
+          address.textContent = ip;
+          address.className = "blocked";
+          const badge = document.createElement("span");
+          badge.textContent = "แบนอัตโนมัติ";
+          row.append(address, badge);
+          banList.append(row);
+        });
+      }
+    }
+
+    $("simulateBtn").addEventListener("click", () => {
+      const ip = $("sourceIp").value.trim();
+      if (!validDemoIp(ip)) {
+        toast("กรุณาใช้ IP สำหรับทดสอบ เช่น 198.51.100.23");
+        return;
+      }
+      addEvent(ip, $("eventType").value);
+      toast(bannedIps.has(ip) ? `แบน ${ip} แล้วในระบบจำลอง` : "เพิ่มเหตุการณ์จำลองแล้ว");
+    });
+
+    $("repeatBtn").addEventListener("click", () => {
+      const ip = $("sourceIp").value.trim();
+      if (!validDemoIp(ip)) {
+        toast("กรุณาใช้ IP สำหรับทดสอบ เช่น 198.51.100.23");
+        return;
+      }
+      for (let i = 0; i < 3; i++) addEvent(ip, $("eventType").value);
+      toast(`จำลองเหตุการณ์ซ้ำครบ 3 ครั้ง — แบน ${ip} ในระบบจำลอง`);
+    });
+
+    $("clearBtn").addEventListener("click", () => {
+      events.length = 0;
+      ipHits.clear();
+      bannedIps.clear();
+      blocked = 0;
+      render();
+      toast("ล้างข้อมูลจำลองแล้ว");
+    });
+
+    render();
+  </script>
+</body>
+</html>
