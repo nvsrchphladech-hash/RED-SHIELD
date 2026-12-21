@@ -3,366 +3,1581 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RED//SHIELD — Security Console</title>
+  <title>Web &amp; Network Security Workbench — Black &amp; Red</title>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #0b0b0d;
-      --panel: #141417;
-      --panel-2: #1b1b20;
-      --line: #333238;
-      --red: #d62828;
-      --red-bright: #ff4141;
-      --text: #f3f0f0;
-      --muted: #aaa4a8;
-      --green: #64d890;
-      --yellow: #f2c14e;
+      --bg: #070709;
+      --bg-grad: radial-gradient(circle at 15% 0%, rgba(185, 28, 28, 0.16), transparent 42%),
+                 radial-gradient(circle at 85% 10%, rgba(127, 29, 29, 0.12), transparent 38%);
+      --surface: #111115;
+      --surface-2: #17171d;
+      --surface-3: #1f1f27;
+      --border: #2b1d20;
+      --border-hover: #5c2028;
+      --ink: #f5f5f7;
+      --muted: #a1a1aa;
+      --brand: #dc2626;
+      --brand-hover: #b91c1c;
+      --brand-soft: rgba(220, 38, 38, 0.14);
+      --brand-ink: #ffffff;
+      --accent: #ef4444;
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      background:
-        radial-gradient(ellipse at top right, rgba(214,40,40,.13), transparent 34%),
-        var(--bg);
-      color: var(--text);
-      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: var(--font);
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
+      line-height: 1.55;
+      min-height: 100vh;
     }
-    button, input, select { font: inherit; }
-    .app { max-width: 1440px; margin: auto; padding: 24px; }
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--line);
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(10, 10, 13, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 44px; height: 44px; display: grid; place-items: center;
-      border: 1px solid var(--red); color: var(--red-bright);
-      font-weight: 900; font-size: 20px; transform: rotate(-3deg);
-      box-shadow: 0 0 20px #d628282b;
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
     }
-    h1 { margin: 0; font-size: 20px; letter-spacing: .08em; }
-    .subtitle { color: var(--muted); font-size: 12px; letter-spacing: .12em; }
-    .demo-badge {
-      color: var(--yellow); border: 1px solid #806d33; border-radius: 99px;
-      padding: 6px 11px; font-size: 12px;
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    .topline { display:flex; align-items:center; gap:12px; }
-    .status-dot {
-      display:inline-block; width:8px; height:8px; border-radius:50%;
-      background:var(--green); margin-right:7px; box-shadow:0 0 10px var(--green);
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #dc2626 0%, #7f1d1d 100%);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 0 18px rgba(220, 38, 38, 0.35);
     }
-    .overview {
-      display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:22px 0;
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
-    .stat, .panel, .module {
-      background:linear-gradient(145deg, #17171b, #111114);
-      border:1px solid var(--line); border-radius:12px;
+
+    .brand-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
     }
-    .stat { padding:17px 18px; }
-    .stat-label { color:var(--muted); font-size:12px; }
-    .stat-value { font-size:28px; font-weight:750; margin-top:5px; }
-    .stat-value.red { color:var(--red-bright); }
-    .layout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(300px,.8fr); gap:16px; }
-    .panel { padding:18px; margin-bottom:16px; }
-    .panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:15px; }
-    h2 { margin:0; font-size:16px; }
-    .hint { color:var(--muted); font-size:12px; }
-    .modules { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
-    .module { padding:14px; background:var(--panel); }
-    .module-top { display:flex; justify-content:space-between; gap:8px; }
-    .module h3 { margin:0; font-size:14px; }
-    .module p { color:var(--muted); margin:8px 0 12px; font-size:12px; min-height:36px; }
-    .pill { border-radius:99px; padding:3px 8px; font-size:11px; height:max-content; }
-    .on { color:var(--green); background:#173122; border:1px solid #285c3e; }
-    .off { color:var(--muted); background:#29282c; border:1px solid #454249; }
-    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
-    label { display:block; color:var(--muted); font-size:12px; margin-bottom:5px; }
-    input, select {
-      width:100%; background:#0d0d10; color:var(--text);
-      border:1px solid #444149; border-radius:8px; padding:10px 11px;
-      outline:none;
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    input:focus, select:focus { border-color:var(--red); }
-    .actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:13px; }
-    button {
-      border:1px solid #5a2529; color:white; background:#261115;
-      border-radius:8px; padding:9px 13px; cursor:pointer;
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
     }
-    button:hover { background:#46161d; border-color:var(--red); }
-    button.primary { background:var(--red); border-color:var(--red); font-weight:700; }
-    button.primary:hover { background:#ef3838; }
-    button.subtle { background:#202025; border-color:#444149; }
-    .table-wrap { overflow:auto; }
-    table { width:100%; border-collapse:collapse; min-width:560px; }
-    th, td { padding:10px 9px; border-bottom:1px solid #2c2b30; text-align:left; }
-    th { color:var(--muted); font-size:11px; font-weight:600; text-transform:uppercase; }
-    td { font-size:12px; }
-    .severity { color:var(--red-bright); font-weight:700; }
-    .blocked { color:var(--red-bright); }
-    .allowed { color:var(--green); }
-    .empty { text-align:center; color:var(--muted); padding:25px; }
-    .footer-note { color:var(--muted); font-size:11px; margin-top:10px; }
-    .toast {
-      position:fixed; bottom:20px; right:20px; max-width:340px;
-      background:#211316; border:1px solid var(--red); border-radius:9px;
-      padding:12px 16px; display:none; box-shadow:0 8px 28px #0009;
+
+    .pill-red {
+      border-color: rgba(220, 38, 38, 0.45);
+      background: var(--brand-soft);
+      color: #fca5a5;
     }
-    @media (max-width:850px) {
-      .layout { grid-template-columns:1fr; }
-      .overview { grid-template-columns:repeat(2,1fr); }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
     }
-    @media (max-width:520px) {
-      .app { padding:15px; }
-      header { align-items:flex-start; flex-direction:column; }
-      .modules { grid-template-columns:1fr; }
-      .form-grid { grid-template-columns:1fr; }
+
+    /* App Shell */
+    .shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 84px;
+    }
+
+    @media (max-width: 920px) {
+      .sidebar {
+        position: static;
+      }
+      .nav-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        gap: 6px;
+      }
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 6px 10px 8px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.22) 0%, rgba(220, 38, 38, 0.06) 100%);
+      color: #fff;
+      border-color: rgba(220, 38, 38, 0.5);
+      font-weight: 600;
+    }
+
+    .nav-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .nav-tag {
+      font-size: 11px;
+      font-family: var(--mono);
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-3);
+      color: var(--muted);
+    }
+
+    .nav-btn.active .nav-tag {
+      background: rgba(220, 38, 38, 0.3);
+      color: #fecaca;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Grid helpers */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    /* Form Controls & Buttons */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e4e4e7;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13.5px;
+      padding: 9px 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .textarea {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-3);
+      border-color: var(--border-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    /* Toggle Switch */
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .toggle-info strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .toggle-info span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #27272f;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 2px;
+      top: 2px;
+      background: #d4d4d8;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--brand);
+      border-color: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+      background: #fff;
+    }
+
+    /* Status Badges & Output Boxes */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .badge-ok { background: var(--ok-soft); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .badge-warn { background: var(--warn-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-danger { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .code-box {
+      background: #0a0a0d;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #e4e4e7;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .result-banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 13.5px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .result-banner.ok { border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.08); }
+    .result-banner.danger { border-color: rgba(239, 68, 68, 0.5); background: rgba(220, 38, 38, 0.12); }
+    .result-banner.warn { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.09); }
+
+    /* Meter */
+    .meter-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #dc2626, #ef4444);
+      transition: width 0.2s ease;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #0b0b0e;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tbody tr:hover {
+      background: rgba(220, 38, 38, 0.06);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      text-align: right;
+      font-family: var(--mono);
+    }
+
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 700;
+      font-family: var(--mono);
+      color: var(--ink);
     }
   </style>
-</head>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
 <body>
-  <main class="app">
-    <header>
-      <div class="brand">
-        <div class="logo">R</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-mark">SEC</div>
         <div>
-          <h1>RED//SHIELD</h1>
-          <div class="subtitle">WEB APPLICATION SECURITY CONSOLE</div>
+          <h1 class="brand-title">ศูนย์ปฏิบัติการความปลอดภัยเว็บและเครือข่าย</h1>
+          <p class="brand-sub">Classic Black &amp; Red Security Workbench — ทดสอบและจำลองการป้องกันทั้ง 9 โมดูล</p>
         </div>
       </div>
-      <div class="topline">
-        <span class="demo-badge">SIMULATION MODE</span>
-        <span><i class="status-dot"></i>ระบบพร้อม</span>
+      <div class="topbar-meta">
+        <span class="pill pill-red"><span class="dot"></span> โหมดจำลองการทำงาน (Client-Side Simulation)</span>
+        <span class="pill" id="top-log-count">เหตุการณ์ที่บันทึก: 0</span>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="overview" aria-label="สรุปสถานะ">
-      <div class="stat"><div class="stat-label">เหตุการณ์ทั้งหมด</div><div class="stat-value" id="totalCount">0</div></div>
-      <div class="stat"><div class="stat-label">เหตุการณ์ที่บล็อก</div><div class="stat-value red" id="blockedCount">0</div></div>
-      <div class="stat"><div class="stat-label">IP ที่ถูกแบน</div><div class="stat-value red" id="bannedCount">0</div></div>
-      <div class="stat"><div class="stat-label">โมดูลที่เปิดใช้งาน</div><div class="stat-value" id="moduleCount">8/8</div></div>
-    </section>
+  <div class="shell">
+    <aside class="sidebar" aria-label="เมนูโมดูลความปลอดภัย">
+      <div class="nav-label">โมดูลความปลอดภัย (9)</div>
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-btn active" data-tab="helmet">
+          <span>1. Security Headers</span>
+          <span class="nav-tag">Helmet</span>
+        </button>
+        <button class="nav-btn" data-tab="cors">
+          <span>2. CORS Policy</span>
+          <span class="nav-tag">Origin</span>
+        </button>
+        <button class="nav-btn" data-tab="ratelimit">
+          <span>3. Rate Limit</span>
+          <span class="nav-tag">429</span>
+        </button>
+        <button class="nav-btn" data-tab="waf">
+          <span>4. Mini-WAF</span>
+          <span class="nav-tag">Filter</span>
+        </button>
+        <button class="nav-btn" data-tab="ipguard">
+          <span>5. IP Guard</span>
+          <span class="nav-tag">Auto-Ban</span>
+        </button>
+        <button class="nav-btn" data-tab="hmac">
+          <span>6. HMAC Signature</span>
+          <span class="nav-tag">Replay</span>
+        </button>
+        <button class="nav-btn" data-tab="jwt">
+          <span>7. JWT Auth</span>
+          <span class="nav-tag">Bearer</span>
+        </button>
+        <button class="nav-btn" data-tab="zod">
+          <span>8. Zod Validation</span>
+          <span class="nav-tag">Schema</span>
+        </button>
+        <button class="nav-btn" data-tab="logger">
+          <span>9. Security Logger</span>
+          <span class="nav-tag" id="nav-log-badge">0</span>
+        </button>
+      </nav>
+    </aside>
 
-    <div class="layout">
-      <section>
-        <div class="panel">
-          <div class="panel-head">
-            <h2>โมดูลป้องกัน</h2>
-            <span class="hint">สถานะจำลองสำหรับแดชบอร์ด</span>
+    <main class="workspace">
+      <!-- 1. Security Headers (Helmet) -->
+      <section class="panel active" id="panel-helmet">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Security Headers (Helmet)</h2>
+              <p class="card-desc">ป้องกัน XSS, Clickjacking และ MIME Sniffing ด้วย HTTP Response Headers</p>
+            </div>
+            <span class="badge badge-ok" id="helmet-score-badge">เปิดใช้งานครบ 5/5</span>
           </div>
-          <div class="modules" id="modules"></div>
-        </div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <h2>Security Logger</h2>
-            <span class="hint" id="logCount">0 รายการ</span>
+          <div class="grid-2">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="toggle-item">
+                <div class="toggle-info">
+                  <strong>Content-Security-Policy (CSP)</strong>
+                  <span>ป้องกัน XSS โดยจำกัดแหล่งที่มาของ Script/Style</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="helmet-toggle" data-hdr="csp" checked><span class="slider"></span></label>
+              </div>
+              <div class="toggle-item">
+                <div class="toggle-info">
+                  <strong>X-Frame-Options: DENY</strong>
+                  <span>ป้องกัน Clickjacking ไม่ให้เว็บถูกฝังใน iframe</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="helmet-toggle" data-hdr="xfo" checked><span class="slider"></span></label>
+              </div>
+              <div class="toggle-item">
+                <div class="toggle-info">
+                  <strong>X-Content-Type-Options: nosniff</strong>
+                  <span>ป้องกัน MIME Sniffing ที่เบราว์เซอร์เดาชนิดไฟล์ผิด</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="helmet-toggle" data-hdr="xcto" checked><span class="slider"></span></label>
+              </div>
+              <div class="toggle-item">
+                <div class="toggle-info">
+                  <strong>Strict-Transport-Security (HSTS)</strong>
+                  <span>บังคับเชื่อมต่อผ่าน HTTPS เท่านั้น</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="helmet-toggle" data-hdr="hsts" checked><span class="slider"></span></label>
+              </div>
+              <div class="toggle-item">
+                <div class="toggle-info">
+                  <strong>Referrer-Policy: no-referrer</strong>
+                  <span>ซ่อน URL ต้นทางเมื่อคลิกลิงก์ออกนอกระบบ</span>
+                </div>
+                <label class="switch"><input type="checkbox" class="helmet-toggle" data-hdr="ref" checked><span class="slider"></span></label>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="field" style="margin:0;">
+                <label>ตัวอย่าง HTTP Response Headers ที่ส่งกลับ</label>
+                <pre class="code-box" id="helmet-preview"></pre>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btn-helmet-audit">ทดสอบการป้องกัน (XSS / Clickjacking / MIME)</button>
+              </div>
+              <div id="helmet-audit-result"></div>
+            </div>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>เวลา</th><th>IP ต้นทาง</th><th>เหตุการณ์</th><th>ผลลัพธ์</th></tr>
-              </thead>
-              <tbody id="logBody">
-                <tr><td colspan="4" class="empty">ยังไม่มีเหตุการณ์ กดจำลองเหตุการณ์เพื่อเริ่มทดสอบ</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="footer-note">บันทึกนี้อยู่ในหน่วยความจำของหน้าเว็บ และจะหายเมื่อรีเฟรช</div>
         </div>
       </section>
 
-      <aside>
-        <div class="panel">
-          <div class="panel-head">
-            <h2>จำลองเหตุการณ์</h2>
-            <span class="hint">ไม่ส่งคำขอออกเครือข่าย</span>
-          </div>
-          <div class="form-grid">
+      <!-- 2. CORS -->
+      <section class="panel" id="panel-cors">
+        <div class="card">
+          <div class="card-header">
             <div>
-              <label for="sourceIp">IP ต้นทาง (ช่วง IP สำหรับเอกสาร)</label>
-              <input id="sourceIp" value="198.51.100.23" inputmode="numeric">
-            </div>
-            <div>
-              <label for="eventType">ประเภทเหตุการณ์</label>
-              <select id="eventType">
-                <option>XSS</option>
-                <option>Clickjacking</option>
-                <option>MIME sniffing</option>
-                <option>CORS request</option>
-                <option>Rate limit / Brute force</option>
-                <option>Spam / Application DDoS</option>
-                <option>SQL Injection</option>
-                <option>Path Traversal</option>
-                <option>Command Injection</option>
-                <option>HMAC / Replay attack</option>
-                <option>JWT unauthorized access</option>
-                <option>Zod validation failure</option>
-              </select>
+              <h2 class="card-title">CORS (Cross-Origin Resource Sharing)</h2>
+              <p class="card-desc">ป้องกันเว็บอื่นแอบเรียกใช้งาน API โดยไม่ได้รับอนุญาต</p>
             </div>
           </div>
-          <div class="actions">
-            <button class="primary" id="simulateBtn">จำลองเหตุการณ์</button>
-            <button class="subtle" id="repeatBtn">จำลอง IP เดิม 3 ครั้ง</button>
-            <button class="subtle" id="clearBtn">ล้างบันทึก</button>
-          </div>
-          <p class="footer-note">ระบบเดโมจะแบน IP เมื่อเกิดเหตุการณ์จาก IP เดิมครบ 3 ครั้ง</p>
-        </div>
 
-        <div class="panel">
-          <div class="panel-head"><h2>IP Guard</h2><span class="hint">รายการที่ถูกแบน</span></div>
-          <div id="banList" class="hint">ยังไม่มี IP ที่ถูกแบน</div>
+          <div class="grid-2">
+            <div>
+              <div class="field">
+                <label for="cors-whitelist">Allowed Origins (แยกแต่ละโดเมนด้วยการขึ้นบรรทัดใหม่)</label>
+                <textarea class="textarea" id="cors-whitelist">(link removed)
+(link removed)</textarea>
+              </div>
+              <div class="field">
+                <label for="cors-origin">จำลอง Origin ที่ส่งคำขอเข้ามา</label>
+                <input class="input" id="cors-origin" value="about:invalid#zPythonSafez">
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btn-cors-test">ตรวจสอบสิทธิ์ CORS</button>
+                <button class="btn btn-secondary btn-sm" onclick="setCorsOrigin('about:invalid#zPythonSafez')">โดเมนที่อนุญาต</button>
+                <button class="btn btn-secondary btn-sm" onclick="setCorsOrigin('about:invalid#zPythonSafez')">โดเมนแปลกปลอม</button>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <label style="font-size:13px;font-weight:600;">ผลการตรวจสอบ Preflight / Request</label>
+              <div id="cors-result" class="result-banner">
+                <span>กดปุ่ม "ตรวจสอบสิทธิ์ CORS" เพื่อจำลองการเรียก API ข้ามโดเมน</span>
+              </div>
+              <pre class="code-box" id="cors-headers-box">Access-Control-Allow-Origin: (รอการทดสอบ)</pre>
+            </div>
+          </div>
         </div>
-      </aside>
-    </div>
-  </main>
-  <div class="toast" id="toast" role="status"></div>
+      </section>
+
+      <!-- 3. Rate Limit -->
+      <section class="panel" id="panel-ratelimit">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Rate Limit</h2>
+              <p class="card-desc">ป้องกัน Brute Force, Spam และการโจมตี DDoS ระดับแอปพลิเคชัน</p>
+            </div>
+            <span class="badge badge-ok" id="rl-status-badge">พร้อมรับคำขอ</span>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:16px;">
+            <div class="stat-box">
+              <div class="stat-label">คำขอที่ใช้ไปในหน้าต่างเวลา</div>
+              <div class="stat-val" id="rl-used">0 / 10</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">ถูกบล็อก (HTTP 429)</div>
+              <div class="stat-val" id="rl-blocked" style="color:var(--accent);">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">รีเซ็ตโควตาอัตโนมัติใน</div>
+              <div class="stat-val" id="rl-timer">15s</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>อัตราการใช้งานโควตา (Max 10 requests / 15 วินาที)</label>
+            <div class="meter-track"><div class="meter-fill" id="rl-meter" style="width:0%;"></div></div>
+          </div>
+
+          <div class="btn-row" style="margin:14px 0;">
+            <button class="btn btn-secondary" id="btn-rl-one">ส่ง 1 Request</button>
+            <button class="btn btn-primary" id="btn-rl-burst">จำลองยิงรัว 5 Requests (Brute Force / Spam)</button>
+            <button class="btn btn-secondary" id="btn-rl-reset">รีเซ็ตโควตาทันที</button>
+          </div>
+
+          <div id="rl-result" class="result-banner">
+            <span>ระบบจำกัดความเร็วพร้อมทำงาน</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Mini-WAF -->
+      <section class="panel" id="panel-waf">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Mini-WAF (Web Application Firewall)</h2>
+              <p class="card-desc">ตรวจจับและสกัดกั้น SQL Injection, XSS, Path Traversal และ Command Injection</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="waf-input">Payload / URL Query ที่ต้องการตรวจสอบ</label>
+            <textarea class="textarea" id="waf-input" placeholder="ป้อนข้อความหรือเลือกตัวอย่างการโจมตีด้านล่าง...">username=admin' OR 1=1 --</textarea>
+          </div>
+
+          <div class="btn-row" style="margin-bottom:14px;">
+            <button class="btn btn-primary" id="btn-waf-scan">สแกนด้วย Mini-WAF</button>
+            <button class="btn btn-secondary btn-sm" onclick="setWafSample(`username=admin' OR 1=1 --`)">SQL Injection</button>
+            <button class="btn btn-secondary btn-sm" onclick="setWafSample(`<script>alert('XSS')</script>`)">XSS</button>
+            <button class="btn btn-secondary btn-sm" onclick="setWafSample(`../../etc/passwd`)">Path Traversal</button>
+            <button class="btn btn-secondary btn-sm" onclick="setWafSample(`host=127.0.0.1; cat /etc/shadow`)">Command Injection</button>
+            <button class="btn btn-secondary btn-sm" onclick="setWafSample(`search=network security 2026`)">ข้อมูลปกติ</button>
+          </div>
+
+          <div id="waf-result" class="result-banner">
+            <span>กด "สแกนด้วย Mini-WAF" เพื่อวิเคราะห์รูปแบบภัยคุกคาม</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. IP Guard -->
+      <section class="panel" id="panel-ipguard">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">IP Guard (Auto-Ban)</h2>
+              <p class="card-desc">แบน IP ที่โจมตีซ้ำโดยอัตโนมัติเมื่อทำผิดกฎเกินเกณฑ์ที่กำหนด (Threshold: 3 ครั้ง)</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="field">
+                <label for="ip-input">IP Address จำลอง</label>
+                <input class="input" id="ip-input" value="198.51.100.42">
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btn-ip-attack">จำลองการโจมตีจาก IP นี้ (+1 Strike)</button>
+                <button class="btn btn-secondary" id="btn-ip-check">ตรวจสอบสถานะ IP</button>
+              </div>
+              <div id="ip-result" class="result-banner" style="margin-top:12px;">
+                <span>IP ที่โจมตีครบ 3 ครั้งจะถูกแบนอัตโนมัติ</span>
+              </div>
+            </div>
+
+            <div>
+              <label style="display:block;font-size:13px;font-weight:600;margin-bottom:8px;">รายการ IP ที่ถูกติดตาม / ถูกแบน</label>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>IP Address</th>
+                      <th class="num">Strikes</th>
+                      <th>สถานะ</th>
+                      <th>จัดการ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ip-table-body">
+                    <tr><td colspan="4" class="empty-state">ยังไม่มี IP ที่ถูกบันทึกการโจมตี</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. HMAC Signature -->
+      <section class="panel" id="panel-hmac">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">HMAC Signature &amp; Anti-Replay</h2>
+              <p class="card-desc">ป้องกันการปลอมแปลง Request และการยิงซ้ำ (Replay Attack) ด้วย HMAC-SHA256 + Timestamp + Nonce</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="field">
+                <label for="hmac-secret">Shared Secret Key</label>
+                <input class="input" id="hmac-secret" value="super-secret-api-key-2026">
+              </div>
+              <div class="field">
+                <label for="hmac-payload">Request Body (JSON)</label>
+                <textarea class="textarea" id="hmac-payload">{"action":"transfer","amount":5000,"to":"ACC-991"}</textarea>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btn-hmac-sign">1. สร้างลายเซ็น &amp; ส่ง Request</button>
+                <button class="btn btn-secondary" id="btn-hmac-replay">2. ทดสอบยิงซ้ำ (Replay Attack)</button>
+                <button class="btn btn-secondary" id="btn-hmac-tamper">3. ทดสอบปลอมแก้ Payload</button>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <label style="font-size:13px;font-weight:600;">ข้อมูลลายเซ็นที่ตรวจสอบ</label>
+              <pre class="code-box" id="hmac-headers-box">X-Timestamp: -
+X-Nonce: -
+X-Signature: (ยังไม่ได้สร้าง)</pre>
+              <div id="hmac-result" class="result-banner">
+                <span>กด "สร้างลายเซ็น &amp; ส่ง Request" เพื่อเริ่มต้น</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. JWT Auth -->
+      <section class="panel" id="panel-jwt">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">JWT Auth (JSON Web Token)</h2>
+              <p class="card-desc">ป้องกันการเข้าถึงข้อมูลโดยไม่ได้รับอนุญาต ตรวจสอบลายเซ็น สิทธิ์ (Role) และวันหมดอายุ</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="field">
+                <label for="jwt-role">สร้าง Token จำลองตามสิทธิ์</label>
+                <select class="select" id="jwt-role">
+                  <option value="admin">admin (เข้าถึงข้อมูลผู้ดูแลได้)</option>
+                  <option value="user">user (เข้าถึงเฉพาะข้อมูลทั่วไป)</option>
+                  <option value="expired">expired (Token หมดอายุแล้ว)</option>
+                </select>
+              </div>
+              <div class="btn-row" style="margin-bottom:12px;">
+                <button class="btn btn-secondary" id="btn-jwt-issue">ออก Token ใหม่</button>
+                <button class="btn btn-primary" id="btn-jwt-verify">ตรวจสอบสิทธิ์เข้าถึง /api/admin</button>
+              </div>
+              <div class="field">
+                <label for="jwt-token">Bearer Token (ลองแก้ไขข้อความเพื่อจำลองการปลอม Token)</label>
+                <textarea class="textarea" id="jwt-token"></textarea>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <label style="font-size:13px;font-weight:600;">ผลการถอดรหัสและตรวจสอบสิทธิ์</label>
+              <pre class="code-box" id="jwt-decoded-box"></pre>
+              <div id="jwt-result" class="result-banner">
+                <span>พร้อมตรวจสอบ JWT Token</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Zod Validation -->
+      <section class="panel" id="panel-zod">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Zod Validation</h2>
+              <p class="card-desc">ตรวจสอบโครงสร้างและชนิดข้อมูลขาเข้า ป้องกันข้อมูลผิดรูปแบบหรือข้อมูลอันตราย</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="field">
+                <label for="zod-json">ข้อมูล JSON ขาเข้า</label>
+                <textarea class="textarea" id="zod-json" style="min-height:140px;">{
+  "username": "somchai_sec",
+  "email": "somchai@company.local",
+  "age": 28,
+  "role": "analyst"
+}</textarea>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btn-zod-validate">ตรวจสอบ Schema (Validate)</button>
+                <button class="btn btn-secondary btn-sm" onclick="setZodInvalid()">ตัวอย่างข้อมูลผิดรูปแบบ</button>
+                <button class="btn btn-secondary btn-sm" onclick="setZodValid()">ตัวอย่างข้อมูลถูกต้อง</button>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <label style="font-size:13px;font-weight:600;">กติกา Schema &amp; ผลลัพธ์</label>
+              <pre class="code-box">z.object({
+  username: z.string().min(3).max(20).regex(/^[a-zA-Z0-9_]+$/),
+  email:    z.string().email(),
+  age:      z.number().int().min(18).max(120),
+  role:     z.enum(["analyst", "admin", "viewer"])
+})</pre>
+              <div id="zod-result" class="result-banner">
+                <span>กด "ตรวจสอบ Schema" เพื่อตรวจรับข้อมูล</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Security Logger -->
+      <section class="panel" id="panel-logger">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Security Logger</h2>
+              <p class="card-desc">บันทึกเหตุการณ์ความปลอดภัยจากทุกโมดูลไว้ตรวจสอบย้อนหลัง</p>
+            </div>
+            <div class="btn-row">
+              <select class="select" id="log-filter-level" style="width:auto;">
+                <option value="ALL">ทุกระดับความรุนแรง</option>
+                <option value="INFO">INFO (ปกติ)</option>
+                <option value="WARN">WARN (น่าสงสัย)</option>
+                <option value="CRITICAL">CRITICAL (ภัยคุกคาม/บล็อก)</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="btn-log-clear">ล้างบันทึก</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>เวลา</th>
+                  <th>ระดับ</th>
+                  <th>โมดูล</th>
+                  <th>รายละเอียดเหตุการณ์</th>
+                </tr>
+              </thead>
+              <tbody id="log-table-body">
+                <tr><td colspan="4" class="empty-state">ยังไม่มีเหตุการณ์บันทึก — ทดสอบโมดูลใดก็ได้เพื่อดูบันทึกเหตุการณ์แบบเรียลไทม์</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script>
-    const moduleData = [
-      ["Security Headers (Helmet)", "ช่วยตั้งค่า HTTP headers เพื่อลด XSS, Clickjacking และ MIME sniffing"],
-      ["CORS Policy", "จำกัด origin ที่ได้รับอนุญาตให้เรียก API"],
-      ["Rate Limit", "จำกัดคำขอ ลด Brute force, Spam และ DDoS ระดับแอป"],
-      ["Mini-WAF", "ตรวจจับรูปแบบคำขอเสี่ยง เช่น SQLi, XSS และ Path Traversal"],
-      ["IP Guard", "แบน IP อัตโนมัติเมื่อเกิดเหตุการณ์ซ้ำ"],
-      ["HMAC Signature", "ตรวจลายเซ็นคำขอและป้องกัน Replay attack"],
-      ["JWT Auth + Zod", "ตรวจสิทธิ์ผู้ใช้และตรวจรูปแบบข้อมูลขาเข้า"],
-      ["Security Logger", "บันทึกเหตุการณ์เพื่อการตรวจสอบย้อนหลัง"]
+    // --- Navigation ---
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const panels = document.querySelectorAll('.panel');
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        navButtons.forEach(b => b.classList.toggle('active', b === btn));
+        panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + target));
+      });
+    });
+
+    // --- 9. Security Logger Core ---
+    const securityLogs = [];
+    const logTableBody = document.getElementById('log-table-body');
+    const logFilterLevel = document.getElementById('log-filter-level');
+    const topLogCount = document.getElementById('top-log-count');
+    const navLogBadge = document.getElementById('nav-log-badge');
+
+    function addLog(level, moduleName, message) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('th-TH', { hour12: false });
+      securityLogs.unshift({ time: timeStr, level, module: moduleName, message });
+      topLogCount.textContent = `เหตุการณ์ที่บันทึก: ${securityLogs.length}`;
+      navLogBadge.textContent = String(securityLogs.length);
+      renderLogs();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderLogs() {
+      const filter = logFilterLevel.value;
+      const rows = filter === 'ALL'
+        ? securityLogs
+        : securityLogs.filter(l => l.level === filter);
+
+      if (rows.length === 0) {
+        logTableBody.innerHTML = '<tr><td colspan="4" class="empty-state">ยังไม่มีเหตุการณ์บันทึกในเงื่อนไขนี้ — ทดสอบโมดูลใดก็ได้เพื่อดูบันทึกเหตุการณ์แบบเรียลไทม์</td></tr>';
+        return;
+      }
+
+      logTableBody.innerHTML = rows.map(l => {
+        const badgeClass = l.level === 'CRITICAL' ? 'badge-danger' : (l.level === 'WARN' ? 'badge-warn' : 'badge-ok');
+        return `<tr>
+          <td style="font-family:var(--mono);white-space:nowrap;">${escapeHtml(l.time)}</td>
+          <td><span class="badge ${badgeClass}">${escapeHtml(l.level)}</span></td>
+          <td style="font-weight:600;">${escapeHtml(l.module)}</td>
+          <td>${escapeHtml(l.message)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    logFilterLevel.addEventListener('change', renderLogs);
+    document.getElementById('btn-log-clear').addEventListener('click', () => {
+      securityLogs.length = 0;
+      topLogCount.textContent = 'เหตุการณ์ที่บันทึก: 0';
+      navLogBadge.textContent = '0';
+      renderLogs();
+    });
+
+    // --- 1. Security Headers (Helmet) ---
+    const helmetHeaderMap = {
+      csp: "Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'",
+      xfo: "X-Frame-Options: DENY",
+      xcto: "X-Content-Type-Options: nosniff",
+      hsts: "Strict-Transport-Security: max-age=31536000; includeSubDomains",
+      ref: "Referrer-Policy: no-referrer"
+    };
+
+    function updateHelmetPreview() {
+      const toggles = document.querySelectorAll('.helmet-toggle');
+      const activeLines = [];
+      let enabledCount = 0;
+      toggles.forEach(t => {
+        if (t.checked) {
+          enabledCount++;
+          activeLines.push(helmetHeaderMap[t.dataset.hdr]);
+        }
+      });
+      document.getElementById('helmet-preview').textContent = activeLines.length
+        ? activeLines.join('\n')
+        : '(ไม่มี Security Headers เปิดใช้งาน — เสี่ยงต่อการโจมตี)';
+      const badge = document.getElementById('helmet-score-badge');
+      badge.textContent = `เปิดใช้งาน ${enabledCount}/5`;
+      badge.className = 'badge ' + (enabledCount === 5 ? 'badge-ok' : (enabledCount >= 3 ? 'badge-warn' : 'badge-danger'));
+    }
+
+    document.querySelectorAll('.helmet-toggle').forEach(t => t.addEventListener('change', updateHelmetPreview));
+    updateHelmetPreview();
+
+    document.getElementById('btn-helmet-audit').addEventListener('click', () => {
+      const state = {};
+      document.querySelectorAll('.helmet-toggle').forEach(t => { state[t.dataset.hdr] = t.checked; });
+      const issues = [];
+      if (!state.csp) issues.push('XSS (ไม่มี CSP)');
+      if (!state.xfo) issues.push('Clickjacking (ไม่มี X-Frame-Options)');
+      if (!state.xcto) issues.push('MIME Sniffing (ไม่มี X-Content-Type-Options)');
+      const box = document.getElementById('helmet-audit-result');
+      if (issues.length === 0) {
+        box.innerHTML = `<div class="result-banner ok"><span><strong>ผ่านการตรวจสอบ:</strong> ป้องกัน XSS, Clickjacking และ MIME Sniffing ครบถ้วน</span><span class="badge badge-ok">SECURE</span></div>`;
+        addLog('INFO', 'Helmet', 'ตรวจสอบ Security Headers ผ่านครบถ้วน');
+      } else {
+        box.innerHTML = `<div class="result-banner danger"><span><strong>พบจุดเสี่ยง:</strong> ${escapeHtml(issues.join(', '))}</span><span class="badge badge-danger">VULNERABLE</span></div>`;
+        addLog('WARN', 'Helmet', 'พบ Header ขาดหาย: ' + issues.join(', '));
+      }
+    });
+
+    // --- 2. CORS ---
+    window.setCorsOrigin = function(val) {
+      document.getElementById('cors-origin').value = val;
+    };
+
+    document.getElementById('btn-cors-test').addEventListener('click', () => {
+      const whitelist = document.getElementById('cors-whitelist').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+      const origin = document.getElementById('cors-origin').value.trim();
+      const allowed = whitelist.includes(origin);
+      const resEl = document.getElementById('cors-result');
+      const hdrEl = document.getElementById('cors-headers-box');
+
+      if (allowed) {
+        resEl.className = 'result-banner ok';
+        resEl.innerHTML = `<span><strong>อนุญาต (200 OK):</strong> Origin <code>${escapeHtml(origin)}</code> อยู่ในรายการ Whitelist</span><span class="badge badge-ok">ALLOWED</span>`;
+        hdrEl.textContent = `Access-Control-Allow-Origin: ${origin}\nAccess-Control-Allow-Methods: GET, POST, PUT\nVary: Origin`;
+        addLog('INFO', 'CORS', `อนุญาตคำขอจาก Origin: ${origin}`);
+      } else {
+        resEl.className = 'result-banner danger';
+        resEl.innerHTML = `<span><strong>ถูกปฏิเสธ (CORS Blocked):</strong> Origin <code>${escapeHtml(origin || '(ว่าง)')}</code> ไม่ได้รับอนุญาต</span><span class="badge badge-danger">BLOCKED</span>`;
+        hdrEl.textContent = `HTTP/1.1 403 Forbidden\nX-CORS-Error: Origin not in allowlist`;
+        addLog('CRITICAL', 'CORS', `บล็อกเว็บอื่นแอบเรียก API จาก Origin: ${origin || '(ว่าง)'}`);
+      }
+    });
+
+    // --- 3. Rate Limit ---
+    const RL_MAX = 10;
+    const RL_WINDOW = 15;
+    let rlCount = 0;
+    let rlBlocked = 0;
+    let rlSeconds = RL_WINDOW;
+
+    function updateRlUI(msg, type) {
+      document.getElementById('rl-used').textContent = `${Math.min(rlCount, RL_MAX)} / ${RL_MAX}`;
+      document.getElementById('rl-blocked').textContent = String(rlBlocked);
+      document.getElementById('rl-timer').textContent = `${rlSeconds}s`;
+      const pct = Math.min(100, (rlCount / RL_MAX) * 100);
+      document.getElementById('rl-meter').style.width = pct + '%';
+
+      const badge = document.getElementById('rl-status-badge');
+      if (rlCount >= RL_MAX) {
+        badge.className = 'badge badge-danger';
+        badge.textContent = 'HTTP 429 จำกัดความเร็ว';
+      } else {
+        badge.className = 'badge badge-ok';
+        badge.textContent = 'พร้อมรับคำขอ';
+      }
+
+      if (msg) {
+        const res = document.getElementById('rl-result');
+        res.className = 'result-banner ' + (type || '');
+        res.innerHTML = `<span>${msg}</span>`;
+      }
+    }
+
+    function sendRateLimitedRequests(n) {
+      let okCount = 0;
+      let blockedCount = 0;
+      for (let i = 0; i < n; i++) {
+        if (rlCount < RL_MAX) {
+          rlCount++;
+          okCount++;
+        } else {
+          rlBlocked++;
+          blockedCount++;
+        }
+      }
+      if (blockedCount > 0) {
+        updateRlUI(`<strong>HTTP 429 Too Many Requests:</strong> ผ่าน ${okCount} คำขอ, ถูกบล็อก ${blockedCount} คำขอ (ป้องกัน Brute Force / Spam)`, 'danger');
+        addLog('CRITICAL', 'Rate Limit', `บล็อกคำขอเกินโควตา ${blockedCount} ครั้ง (HTTP 429)`);
+      } else {
+        updateRlUI(`<strong>HTTP 200 OK:</strong> รับคำขอสำเร็จ ${okCount} ครั้ง (คงเหลือ ${RL_MAX - rlCount} ครั้ง)`, 'ok');
+        addLog('INFO', 'Rate Limit', `รับคำขอปกติ ${okCount} ครั้ง (${rlCount}/${RL_MAX})`);
+      }
+    }
+
+    document.getElementById('btn-rl-one').addEventListener('click', () => sendRateLimitedRequests(1));
+    document.getElementById('btn-rl-burst').addEventListener('click', () => sendRateLimitedRequests(5));
+    document.getElementById('btn-rl-reset').addEventListener('click', () => {
+      rlCount = 0;
+      rlSeconds = RL_WINDOW;
+      updateRlUI('รีเซ็ตโควตา Rate Limit เรียบร้อยแล้ว', 'ok');
+    });
+
+    setInterval(() => {
+      rlSeconds--;
+      if (rlSeconds <= 0) {
+        rlSeconds = RL_WINDOW;
+        rlCount = 0;
+      }
+      document.getElementById('rl-timer').textContent = `${rlSeconds}s`;
+      document.getElementById('rl-used').textContent = `${Math.min(rlCount, RL_MAX)} / ${RL_MAX}`;
+      document.getElementById('rl-meter').style.width = Math.min(100, (rlCount / RL_MAX) * 100) + '%';
+    }, 1000);
+
+    // --- 4. Mini-WAF ---
+    window.setWafSample = function(val) {
+      document.getElementById('waf-input').value = val;
+    };
+
+    const wafRules = [
+      { name: 'SQL Injection', regex: /(\b(OR|AND)\b\s+\d+=\d+|UNION\s+SELECT|--|;\s*DROP\s+TABLE|'\s*OR\s*')/i },
+      { name: 'XSS (Cross-Site Scripting)', regex: /(<\s*script\b|javascript:|on\w+\s*=)/i },
+      { name: 'Path Traversal', regex: /(\.\.\/|\.\.\\|\/etc\/passwd|\/etc\/shadow)/i },
+      { name: 'Command Injection', regex: /(;\s*(rm|cat|ls|whoami|curl|wget)\b|\|\s*(sh|bash)\b|\$\(.*\))/i }
     ];
 
-    const moduleRoot = document.getElementById("modules");
-    moduleData.forEach(([name, description]) => {
-      const card = document.createElement("article");
-      card.className = "module";
-      const top = document.createElement("div");
-      top.className = "module-top";
-      const title = document.createElement("h3");
-      title.textContent = name;
-      const state = document.createElement("span");
-      state.className = "pill on";
-      state.textContent = "เปิด";
-      top.append(title, state);
-      const desc = document.createElement("p");
-      desc.textContent = description;
-      card.append(top, desc);
-      moduleRoot.append(card);
+    document.getElementById('btn-waf-scan').addEventListener('click', () => {
+      const payload = document.getElementById('waf-input').value;
+      const matched = wafRules.filter(r => r.regex.test(payload)).map(r => r.name);
+      const res = document.getElementById('waf-result');
+
+      if (matched.length > 0) {
+        res.className = 'result-banner danger';
+        res.innerHTML = `<span><strong>WAF BLOCKED (403):</strong> ตรวจพบรูปแบบการโจมตี — <strong>${escapeHtml(matched.join(', '))}</strong></span><span class="badge badge-danger">BLOCKED</span>`;
+        addLog('CRITICAL', 'Mini-WAF', `สกัดกั้น ${matched.join(', ')} จาก Payload: "${payload.slice(0, 40)}"`);
+      } else {
+        res.className = 'result-banner ok';
+        res.innerHTML = `<span><strong>WAF ALLOWED (200):</strong> ไม่พบรูปแบบการโจมตีในข้อมูลนี้</span><span class="badge badge-ok">CLEAN</span>`;
+        addLog('INFO', 'Mini-WAF', 'สแกน Payload ปกติ ผ่านการตรวจสอบ');
+      }
     });
 
-    const events = [];
-    const ipHits = new Map();
-    const bannedIps = new Set();
-    let blocked = 0;
+    // --- 5. IP Guard ---
+    const ipRecords = new Map();
+    const IP_BAN_THRESHOLD = 3;
 
-    const $ = (id) => document.getElementById(id);
-
-    function toast(message) {
-      const el = $("toast");
-      el.textContent = message;
-      el.style.display = "block";
-      clearTimeout(toast.timer);
-      toast.timer = setTimeout(() => { el.style.display = "none"; }, 2800);
-    }
-
-    function validDemoIp(value) {
-      // อนุญาตเฉพาะช่วง IP สำหรับเอกสาร ไม่รับ IP จริง
-      return /^(192\.0\.2|198\.51\.100|203\.0\.113)\.(?:[1-9]\d?|1\d\d|2[0-4]\d|25[0-4])$/.test(value);
-    }
-
-    function addEvent(ip, type) {
-      const hits = (ipHits.get(ip) || 0) + 1;
-      ipHits.set(ip, hits);
-
-      let result = "บล็อกโดยระบบจำลอง";
-      if (hits >= 3) bannedIps.add(ip);
-      if (bannedIps.has(ip)) result = "บล็อก + แบน IP";
-
-      events.unshift({
-        time: new Date().toLocaleTimeString("th-TH", { hour12: false }),
-        ip, type, result
-      });
-      blocked++;
-      render();
-    }
-
-    function render() {
-      $("totalCount").textContent = events.length;
-      $("blockedCount").textContent = blocked;
-      $("bannedCount").textContent = bannedIps.size;
-      $("logCount").textContent = `${events.length} รายการ`;
-
-      const body = $("logBody");
-      body.replaceChildren();
-
-      if (!events.length) {
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
-        cell.colSpan = 4;
-        cell.className = "empty";
-        cell.textContent = "ยังไม่มีเหตุการณ์ กดจำลองเหตุการณ์เพื่อเริ่มทดสอบ";
-        row.append(cell);
-        body.append(row);
-      } else {
-        events.slice(0, 40).forEach((event) => {
-          const row = document.createElement("tr");
-          [event.time, event.ip, event.type, event.result].forEach((value, index) => {
-            const cell = document.createElement("td");
-            cell.textContent = value;
-            if (index === 3) cell.className = "blocked";
-            row.append(cell);
-          });
-          body.append(row);
-        });
-      }
-
-      const banList = $("banList");
-      banList.replaceChildren();
-      if (!bannedIps.size) {
-        banList.textContent = "ยังไม่มี IP ที่ถูกแบน";
-      } else {
-        [...bannedIps].forEach((ip) => {
-          const row = document.createElement("div");
-          row.style.cssText = "display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #302d32";
-          const address = document.createElement("span");
-          address.textContent = ip;
-          address.className = "blocked";
-          const badge = document.createElement("span");
-          badge.textContent = "แบนอัตโนมัติ";
-          row.append(address, badge);
-          banList.append(row);
-        });
-      }
-    }
-
-    $("simulateBtn").addEventListener("click", () => {
-      const ip = $("sourceIp").value.trim();
-      if (!validDemoIp(ip)) {
-        toast("กรุณาใช้ IP สำหรับทดสอบ เช่น 198.51.100.23");
+    function renderIpTable() {
+      const tbody = document.getElementById('ip-table-body');
+      if (ipRecords.size === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">ยังไม่มี IP ที่ถูกบันทึกการโจมตี</td></tr>';
         return;
       }
-      addEvent(ip, $("eventType").value);
-      toast(bannedIps.has(ip) ? `แบน ${ip} แล้วในระบบจำลอง` : "เพิ่มเหตุการณ์จำลองแล้ว");
-    });
+      tbody.innerHTML = Array.from(ipRecords.entries()).map(([ip, rec]) => {
+        const statusBadge = rec.banned
+          ? '<span class="badge badge-danger">BANNED</span>'
+          : '<span class="badge badge-warn">WATCHING</span>';
+        const actionBtn = rec.banned
+          ? `<button class="btn btn-secondary btn-sm" onclick="unbanIp('${escapeHtml(ip)}')">ปลดแบน</button>`
+          : `<span style="color:var(--muted);font-size:12px;">-</span>`;
+        return `<tr>
+          <td style="font-family:var(--mono);">${escapeHtml(ip)}</td>
+          <td class="num">${rec.strikes} / ${IP_BAN_THRESHOLD}</td>
+          <td>${statusBadge}</td>
+          <td>${actionBtn}</td>
+        </tr>`;
+      }).join('');
+    }
 
-    $("repeatBtn").addEventListener("click", () => {
-      const ip = $("sourceIp").value.trim();
-      if (!validDemoIp(ip)) {
-        toast("กรุณาใช้ IP สำหรับทดสอบ เช่น 198.51.100.23");
+    window.unbanIp = function(ip) {
+      ipRecords.delete(ip);
+      renderIpTable();
+      addLog('INFO', 'IP Guard', `ปลดแบน IP ${ip} เรียบร้อย`);
+      document.getElementById('ip-result').className = 'result-banner ok';
+      document.getElementById('ip-result').innerHTML = `<span>ปลดแบน IP <code>${escapeHtml(ip)}</code> แล้ว</span>`;
+    };
+
+    document.getElementById('btn-ip-attack').addEventListener('click', () => {
+      const ip = document.getElementById('ip-input').value.trim();
+      if (!ip) return;
+      const rec = ipRecords.get(ip) || { strikes: 0, banned: false };
+      if (rec.banned) {
+        document.getElementById('ip-result').className = 'result-banner danger';
+        document.getElementById('ip-result').innerHTML = `<span><strong>ถูกปฏิเสธทันที:</strong> IP <code>${escapeHtml(ip)}</code> อยู่ในสถานะ BANNED</span><span class="badge badge-danger">403 BANNED</span>`;
+        addLog('CRITICAL', 'IP Guard', `ปฏิเสธคำขอจาก IP ที่ถูกแบนแล้ว: ${ip}`);
         return;
       }
-      for (let i = 0; i < 3; i++) addEvent(ip, $("eventType").value);
-      toast(`จำลองเหตุการณ์ซ้ำครบ 3 ครั้ง — แบน ${ip} ในระบบจำลอง`);
+      rec.strikes++;
+      if (rec.strikes >= IP_BAN_THRESHOLD) {
+        rec.banned = true;
+        document.getElementById('ip-result').className = 'result-banner danger';
+        document.getElementById('ip-result').innerHTML = `<span><strong>Auto-Ban ทำงาน:</strong> IP <code>${escapeHtml(ip)}</code> โจมตีซ้ำครบ ${IP_BAN_THRESHOLD} ครั้ง ถูกแบนอัตโนมัติ</span><span class="badge badge-danger">BANNED</span>`;
+        addLog('CRITICAL', 'IP Guard', `แบน IP ${ip} อัตโนมัติ (ครบ ${IP_BAN_THRESHOLD} strikes)`);
+      } else {
+        document.getElementById('ip-result').className = 'result-banner warn';
+        document.getElementById('ip-result').innerHTML = `<span><strong>บันทึก Strike (${rec.strikes}/${IP_BAN_THRESHOLD}):</strong> IP <code>${escapeHtml(ip)}</code> ถูกเฝ้าระวัง</span><span class="badge badge-warn">STRIKE ${rec.strikes}</span>`;
+        addLog('WARN', 'IP Guard', `IP ${ip} ทำผิดกฎครั้งที่ ${rec.strikes}/${IP_BAN_THRESHOLD}`);
+      }
+      ipRecords.set(ip, rec);
+      renderIpTable();
     });
 
-    $("clearBtn").addEventListener("click", () => {
-      events.length = 0;
-      ipHits.clear();
-      bannedIps.clear();
-      blocked = 0;
-      render();
-      toast("ล้างข้อมูลจำลองแล้ว");
+    document.getElementById('btn-ip-check').addEventListener('click', () => {
+      const ip = document.getElementById('ip-input').value.trim();
+      const rec = ipRecords.get(ip);
+      const res = document.getElementById('ip-result');
+      if (!rec) {
+        res.className = 'result-banner ok';
+        res.innerHTML = `<span>IP <code>${escapeHtml(ip)}</code> สถานะปกติ (0 Strikes)</span><span class="badge badge-ok">CLEAN</span>`;
+      } else if (rec.banned) {
+        res.className = 'result-banner danger';
+        res.innerHTML = `<span>IP <code>${escapeHtml(ip)}</code> ถูกแบนถาวรชั่วคราว (${rec.strikes} Strikes)</span><span class="badge badge-danger">BANNED</span>`;
+      } else {
+        res.className = 'result-banner warn';
+        res.innerHTML = `<span>IP <code>${escapeHtml(ip)}</code> มีประวัติ ${rec.strikes}/${IP_BAN_THRESHOLD} Strikes</span><span class="badge badge-warn">WATCHING</span>`;
+      }
     });
 
-    render();
+    // --- 6. HMAC Signature & Anti-Replay ---
+    const usedNonces = new Set();
+    let lastSignedReq = null;
+
+    async function computeHmacSha256(secret, message) {
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder();
+        const key = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(secret),
+          { name: 'HMAC', hash: 'SHA-256' },
+          false,
+          ['sign']
+        );
+        const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+        return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback hash if crypto.subtle is unavailable
+      let h = 0;
+      const full = secret + ':' + message;
+      for (let i = 0; i < full.length; i++) h = ((h << 5) - h + full.charCodeAt(i)) | 0;
+      return 'fallback-' + Math.abs(h).toString(16);
+    }
+
+    async function verifyHmacRequest(req) {
+      const secret = document.getElementById('hmac-secret').value;
+      const res = document.getElementById('hmac-result');
+      if (usedNonces.has(req.nonce)) {
+        res.className = 'result-banner danger';
+        res.innerHTML = `<span><strong>Replay Attack Blocked:</strong> Nonce <code>${escapeHtml(req.nonce)}</code> ถูกใช้ไปแล้ว ปฏิเสธการยิงซ้ำ</span><span class="badge badge-danger">REPLAY</span>`;
+        addLog('CRITICAL', 'HMAC', `ตรวจพบ Replay Attack ด้วย Nonce ซ้ำ: ${req.nonce}`);
+        return;
+      }
+      const expected = await computeHmacSha256(secret, `${req.timestamp}.${req.nonce}.${req.payload}`);
+      if (expected !== req.signature) {
+        res.className = 'result-banner danger';
+        res.innerHTML = `<span><strong>Invalid Signature (401):</strong> ลายเซ็นไม่ตรงกับ Payload (ถูกปลอมแปลงระหว่างทาง)</span><span class="badge badge-danger">TAMPERED</span>`;
+        addLog('CRITICAL', 'HMAC', 'ปฏิเสธ Request ที่ถูกปลอมแปลง (Signature ไม่ถูกต้อง)');
+        return;
+      }
+      usedNonces.add(req.nonce);
+      res.className = 'result-banner ok';
+      res.innerHTML = `<span><strong>Verified (200 OK):</strong> ลายเซ็น HMAC-SHA256 ถูกต้อง และ Nonce ไม่ซ้ำ</span><span class="badge badge-ok">VERIFIED</span>`;
+      addLog('INFO', 'HMAC', `ยืนยัน Request สำเร็จ (Nonce: ${req.nonce})`);
+    }
+
+    document.getElementById('btn-hmac-sign').addEventListener('click', async () => {
+      const secret = document.getElementById('hmac-secret').value;
+      const payload = document.getElementById('hmac-payload').value;
+      const timestamp = Math.floor(Date.now() / 1000);
+      const nonce = Math.random().toString(36).slice(2, 10);
+      const signature = await computeHmacSha256(secret, `${timestamp}.${nonce}.${payload}`);
+      lastSignedReq = { timestamp, nonce, payload, signature };
+      document.getElementById('hmac-headers-box').textContent =
+        `X-Timestamp: ${timestamp}\nX-Nonce: ${nonce}\nX-Signature: ${signature}`;
+      await verifyHmacRequest(lastSignedReq);
+    });
+
+    document.getElementById('btn-hmac-replay').addEventListener('click', async () => {
+      if (!lastSignedReq) {
+        document.getElementById('hmac-result').className = 'result-banner warn';
+        document.getElementById('hmac-result').innerHTML = '<span>กรุณากด "สร้างลายเซ็น &amp; ส่ง Request" ก่อนทดสอบยิงซ้ำ</span>';
+        return;
+      }
+      await verifyHmacRequest(lastSignedReq);
+    });
+
+    document.getElementById('btn-hmac-tamper').addEventListener('click', async () => {
+      if (!lastSignedReq) {
+        document.getElementById('hmac-result').className = 'result-banner warn';
+        document.getElementById('hmac-result').innerHTML = '<span>กรุณากด "สร้างลายเซ็น &amp; ส่ง Request" ก่อนทดสอบปลอมแก้</span>';
+        return;
+      }
+      const tampered = {
+        ...lastSignedReq,
+        nonce: Math.random().toString(36).slice(2, 10),
+        payload: lastSignedReq.payload.replace(/\d+/, '999999')
+      };
+      await verifyHmacRequest(tampered);
+    });
+
+    // --- 7. JWT Auth ---
+    const JWT_SECRET = 'jwt-demo-secret-key';
+
+    function b64urlEncode(str) {
+      return btoa(unescape(encodeURIComponent(str)))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function b64urlDecode(str) {
+      const pad = str.length % 4 ? '='.repeat(4 - (str.length % 4)) : '';
+      return decodeURIComponent(escape(atob(str.replace(/-/g, '+').replace(/_/g, '/') + pad)));
+    }
+
+    async function issueJwt(roleType) {
+      const now = Math.floor(Date.now() / 1000);
+      const header = { alg: 'HS256', typ: 'JWT' };
+      const payload = {
+        sub: 'user-1042',
+        role: roleType === 'expired' ? 'admin' : roleType,
+        iat: now,
+        exp: roleType === 'expired' ? now - 600 : now + 3600
+      };
+      const h = b64urlEncode(JSON.stringify(header));
+      const p = b64urlEncode(JSON.stringify(payload));
+      const sig = await computeHmacSha256(JWT_SECRET, `${h}.${p}`);
+      const token = `${h}.${p}.${sig}`;
+      document.getElementById('jwt-token').value = token;
+      document.getElementById('jwt-decoded-box').textContent = JSON.stringify({ header, payload }, null, 2);
+    }
+
+    document.getElementById('btn-jwt-issue').addEventListener('click', () => {
+      issueJwt(document.getElementById('jwt-role').value);
+    });
+
+    document.getElementById('btn-jwt-verify').addEventListener('click', async () => {
+      const token = document.getElementById('jwt-token').value.trim();
+      const res = document.getElementById('jwt-result');
+      const parts = token.split('.');
+      if (parts.length !== 3) {
+        res.className = 'result-banner danger';
+        res.innerHTML = '<span><strong>401 Unauthorized:</strong> รูปแบบ JWT ไม่ถูกต้อง</span><span class="badge badge-danger">INVALID</span>';
+        addLog('CRITICAL', 'JWT Auth', 'ปฏิเสธ Token รูปแบบไม่ถูกต้อง');
+        return;
+      }
+      try {
+        const payload = JSON.parse(b64urlDecode(parts[1]));
+        document.getElementById('jwt-decoded-box').textContent = JSON.stringify(payload, null, 2);
+        const expectedSig = await computeHmacSha256(JWT_SECRET, `${parts[0]}.${parts[1]}`);
+        if (parts[2] !== expectedSig) {
+          res.className = 'result-banner danger';
+          res.innerHTML = '<span><strong>401 Invalid Signature:</strong> Token ถูกแก้ไขหรือปลอมแปลง</span><span class="badge badge-danger">TAMPERED</span>';
+          addLog('CRITICAL', 'JWT Auth', 'ตรวจพบการปลอมแปลง JWT Signature');
+          return;
+        }
+        const now = Math.floor(Date.now() / 1000);
+        if (payload.exp < now) {
+          res.className = 'result-banner danger';
+          res.innerHTML = '<span><strong>401 Token Expired:</strong> Token หมดอายุแล้ว</span><span class="badge badge-danger">EXPIRED</span>';
+          addLog('WARN', 'JWT Auth', 'ปฏิเสธ Token ที่หมดอายุแล้ว');
+          return;
+        }
+        if (payload.role !== 'admin') {
+          res.className = 'result-banner warn';
+          res.innerHTML = `<span><strong>403 Forbidden:</strong> สิทธิ์ <code>${escapeHtml(payload.role)}</code> ไม่สามารถเข้าถึง /api/admin ได้</span><span class="badge badge-warn">FORBIDDEN</span>`;
+          addLog('WARN', 'JWT Auth', `ผู้ใช้สิทธิ์ ${payload.role} พยายามเข้าถึง /api/admin`);
+          return;
+        }
+        res.className = 'result-banner ok';
+        res.innerHTML = '<span><strong>200 Authorized:</strong> ยืนยันตัวตนสำเร็จ (Role: admin)</span><span class="badge badge-ok">AUTHORIZED</span>';
+        addLog('INFO', 'JWT Auth', 'ยืนยันสิทธิ์ Admin เข้าถึง /api/admin สำเร็จ');
+      } catch (e) {
+        res.className = 'result-banner danger';
+        res.innerHTML = '<span><strong>401 Decode Error:</strong> ไม่สามารถถอดรหัส JWT Payload ได้</span><span class="badge badge-danger">ERROR</span>';
+        addLog('CRITICAL', 'JWT Auth', 'ข้อผิดพลาดในการถอดรหัส JWT');
+      }
+    });
+
+    issueJwt('admin');
+
+    // --- 8. Zod Validation ---
+    window.setZodValid = function() {
+      document.getElementById('zod-json').value = JSON.stringify({
+        username: 'somchai_sec',
+        email: 'somchai@company.local',
+        age: 28,
+        role: 'analyst'
+      }, null, 2);
+    };
+
+    window.setZodInvalid = function() {
+      document.getElementById('zod-json').value = JSON.stringify({
+        username: 'a<script>',
+        email: 'not-an-email',
+        age: 12,
+        role: 'superhacker'
+      }, null, 2);
+    };
+
+    document.getElementById('btn-zod-validate').addEventListener('click', () => {
+      const raw = document.getElementById('zod-json').value;
+      const res = document.getElementById('zod-result');
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        res.className = 'result-banner danger';
+        res.innerHTML = '<span><strong>JSON Syntax Error:</strong> ข้อมูลไม่ใช่ JSON ที่ถูกต้อง</span><span class="badge badge-danger">INVALID JSON</span>';
+        addLog('WARN', 'Zod Validation', 'ปฏิเสธข้อมูลขาเข้า: JSON Syntax ผิดพลาด');
+        return;
+      }
+
+      const errors = [];
+      if (typeof data.username !== 'string' || !/^[a-zA-Z0-9_]{3,20}$/.test(data.username)) {
+        errors.push('username: ต้องเป็นตัวอักษร/ตัวเลข/ขีดล่าง 3-20 ตัวอักษร');
+      }
+      if (typeof data.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+        errors.push('email: รูปแบบอีเมลไม่ถูกต้อง');
+      }
+      if (typeof data.age !== 'number' || !Number.isInteger(data.age) || data.age < 18 || data.age > 120) {
+        errors.push('age: ต้องเป็นจำนวนเต็มระหว่าง 18-120');
+      }
+      if (!['analyst', 'admin', 'viewer'].includes(data.role)) {
+        errors.push('role: ต้องเป็น "analyst", "admin" หรือ "viewer" เท่านั้น');
+      }
+
+      if (errors.length === 0) {
+        res.className = 'result-banner ok';
+        res.innerHTML = '<span><strong>Validation Passed:</strong> ข้อมูลตรงตาม Schema ทุกฟิลด์</span><span class="badge badge-ok">VALID</span>';
+        addLog('INFO', 'Zod Validation', 'ตรวจสอบ Schema ข้อมูลขาเข้าผ่านทั้งหมด');
+      } else {
+        res.className = 'result-banner danger';
+        res.innerHTML = `<div><strong>Validation Failed (${errors.length} จุด):</strong><ul style="margin:6px 0 0 18px;padding:0;">${errors.map(e => `<li>${escapeHtml(e)}</li>`).join('')}</ul></div><span class="badge badge-danger">REJECTED</span>`;
+        addLog('WARN', 'Zod Validation', `ปฏิเสธข้อมูลผิดรูปแบบ (${errors.length} ฟิลด์)`);
+      }
+    });
   </script>
 </body>
 </html>
